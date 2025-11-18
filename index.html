@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Program Sederhana</title>
+  <style>
+    body {
+      background: url('ppg.jpg') repeat-x;
+      background-size: 97%;
+    }
+    .calculator {
+      width: 300px;
+      margin: 10px auto;
+      border: 12px solid #6a5acd; /* Estetik ungu */
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 4px 10px rgba(106, 90, 205, 0.8);
+      background: linear-gradient(145deg, #8470ff, #4b0082);
+      color: white;
+    }
+    .display {
+      width: 96%;
+      height: 40px;
+      margin-bottom: 10px;
+      text-align: right;
+      padding: 5px;
+      font-size: 20px;
+      color: #fff;
+      background-color: #321f77;
+      border: 1px solid #fff;
+      border-radius: 3px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .button {
+      padding: 15px;
+      text-align: center;
+      font-size: 18px;
+      cursor: pointer;
+      background-color: #8a2be2;
+      border: 1px solid #5d00b7;
+      border-radius: 8px;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    .button:hover {
+      background-color: #a64dff;
+    }
+    .number {
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 1;
+    }
+    .label {
+      font-size: 12px;
+      color: #ddd;
+      line-height: 1.2;
+    }
+    .clear {
+      grid-column: span 4;
+      background-color: #ff1493;
+      color: black;
+    }
+    .clear:hover {
+      background-color: #ff69b4;
+    }
+    .history-container {
+      width: 300px;
+      margin: 20px auto;
+      padding: 15px;
+      border: 2px solid #0f0101;
+      border-radius: 8px;
+      background-color: #0b50ac;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      color: white;
+    }
+    .history-container h3 {
+      margin-top: 0;
+      text-align: center;
+    }
+    #historyList {
+      list-style-type: none;
+      padding-left: 0;
+      max-height: 150px;
+      overflow-y: auto;
+      color: white;
+    }
+    #historyList li {
+      background-color: #000000;
+      border: 1px solid #000000;
+      margin-bottom: 5px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body> 
+  <div class="calculator">
+    <!-- Tampilan hasil -->
+    <input type="text" class="display" id="display" readonly />
+
+    <div class="buttons">
+      <div class="button" onclick="appendToDisplay('7')">
+        <div class="number">7</div>
+        <div class="label">seven</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('8')">
+        <div class="number">8</div>
+        <div class="label">eight</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('9')">
+        <div class="number">9</div>
+        <div class="label">nine</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('/')">/</div>
+
+      <div class="button" onclick="appendToDisplay('4')">
+        <div class="number">4</div>
+        <div class="label">four</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('5')">
+        <div class="number">5</div>
+        <div class="label">five</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('6')">
+        <div class="number">6</div>
+        <div class="label">six</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('*')">×</div>
+
+      <div class="button" onclick="appendToDisplay('1')">
+        <div class="number">1</div>
+        <div class="label">one</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('2')">
+        <div class="number">2</div>
+        <div class="label">two</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('3')">
+        <div class="number">3</div>
+        <div class="label">three</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('-')">-</div>
+
+      <div class="button" onclick="appendToDisplay('0')">
+        <div class="number">0</div>
+        <div class="label">zero</div>
+      </div>
+      <div class="button" onclick="appendToDisplay('.')">.</div>
+      <div class="button" onclick="calculate()">=</div>
+      <div class="button" onclick="appendToDisplay('+')">+</div>
+
+      <div class="button" onclick="appendToDisplay('%')">%</div>
+
+      <!-- Tombol konversi Rupiah ke Dolar -->
+      <div class="button" onclick="convertToDollar()">Rp ➝ $</div>
+      
+      <!-- Tombol konversi Dolar ke Rupiah -->
+      <div class="button" onclick="convertToRupiah()">$ ➝ Rp</div>
+
+      <!-- Tombol clear (AC) -->
+      <div class="button clear" onclick="clearDisplay()">AC</div>
+    </div>
+  </div>
+
+  <!-- History Container -->
+  <div class="history-container">
+    <h3>Riwayat Perhitungan</h3>
+    <ul id="historyList"></ul>
+    <button onclick="clearHistory()">Hapus Riwayat</button>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const historyList = document.getElementById('historyList');
+    const exchangeRate = 15000; // Kurs IDR/USD
+
+    function appendToDisplay(value) {
+      const isNumber = /^[0-9]$/.test(value);
+      if (isNumber) {
+        let raw = display.value.replace(/\./g, '') + value;
+        display.value = formatNumber(raw);
+      } else {
+        display.value += value;
+      }
+    }
+
+    function clearDisplay() {
+      display.value = '';
+      speak("Layar dibersihkan");
+    }
+
+    function calculate() {
+      try {
+        const rawExpression = display.value.replace(/\./g, '');
+        const result = eval(rawExpression);
+        const formattedResult = formatNumber(result.toString());
+
+        addToHistory(display.value, formattedResult);
+        display.value = formattedResult;
+        speak("Hasilnya adalah " + result);
+      } catch (error) {
+        display.value = '😅Gabisa Sayang 💗';
+        speak("Maaf, perhitungan tidak bisa dilakukan");
+      }
+    }
+
+    function convertToDollar() {
+      try {
+        const raw = display.value.replace(/\./g, '');
+        const rupiah = parseFloat(raw);
+        if (isNaN(rupiah)) {
+          display.value = 'Masukkan angka 😅';
+          speak("Mohon masukkan angka yang valid");
+          return;
+        }
+        const dollar = rupiah / exchangeRate;
+        const result = '$' + dollar.toFixed(2);
+        addToHistory(display.value, result);
+        display.value = result;
+        speak("Hasil konversi ke dolar adalah " + dollar.toFixed(2) + " dolar");
+      } catch (error) {
+        display.value = 'Error Konversi';
+        speak("Terjadi kesalahan saat konversi");
+      }
+    }
+
+    function convertToRupiah() {
+      try {
+        let val = display.value;
+        val = val.replace('$', '').replace(/\./g, '');
+        const dollar = parseFloat(val);
+        if (isNaN(dollar)) {
+          display.value = 'Masukkan angka USD 😅';
+          speak("Mohon masukkan angka dolar yang valid");
+          return;
+        }
+        const rupiah = dollar * exchangeRate;
+        const result = 'Rp ' + formatNumber(Math.round(rupiah).toString());
+        addToHistory(display.value, result);
+        display.value = result;
+        speak("Hasil konversi ke rupiah adalah " + Math.round(rupiah) + " rupiah");
+      } catch (error) {
+        display.value = 'Error Konversi';
+        speak("Terjadi kesalahan saat konversi");
+      }
+    }
+
+    function formatNumber(number) {
+      return number.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function addToHistory(expression, result) {
+      const li = document.createElement('li');
+      li.textContent = `${expression} = ${result}`;
+      historyList.prepend(li);
+    }
+
+    function clearHistory() {
+      historyList.innerHTML = '';
+      speak("Riwayat perhitungan telah dihapus");
+    }
+
+    // Animasi background bergerak
+    let posX = 0;
+    function moveBackground() {
+      posX += 1;
+      document.body.style.backgroundPosition = posX + 'px 0';
+      requestAnimationFrame(moveBackground);
+    }
+    moveBackground();
+
+    // -- Bagian suara laki-laki bahasa Indonesia --
+
+    let maleVoice = null;
+
+    function loadVoices() {
+      const voices = speechSynthesis.getVoices();
+      for (let voice of voices) {
+        // Coba cari suara laki-laki bahasa Indonesia (nama umum: Darma, Google Bahasa Indonesia Male, dll)
+        if (
+          voice.lang.startsWith('id') &&
+          (voice.name.toLowerCase().includes('male') ||
+           voice.name.toLowerCase().includes('darma') ||
+           voice.name.toLowerCase().includes('indonesia') ||
+           voice.name.toLowerCase().includes('laki'))
+        ) {
+          maleVoice = voice;
+          break;
+        }
+      }
+      // Jika tidak ketemu suara laki-laki, gunakan default suara pertama
+      if (!maleVoice && voices.length > 0) {
+        maleVoice = voices[0];
+      }
+    }
+
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'id-ID';
+      if (maleVoice) {
+        utterance.voice = maleVoice;
+      }
+      speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
